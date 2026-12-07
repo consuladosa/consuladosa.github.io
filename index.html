@@ -151,11 +151,17 @@ table.uj-tab td.pt{font:800 1.05rem var(--disp)}table.uj-tab td.pt small{display
 .cab-premio{color:var(--branco);margin:-14px -14px 10px;padding:10px 14px;border-radius:10px 10px 0 0;font:700 1.1rem var(--disp);display:flex;justify-content:space-between}
 .anos td.st{font-weight:600}
 .sit{font-size:.92rem}
-.sit-cab,.sit-lin{display:grid;grid-template-columns:2.4rem 1fr 1fr 4.6rem;gap:6px;align-items:start}
-.sit-cab{font:700 .82rem var(--disp);color:var(--suave);padding:8px 0;border-bottom:1px solid var(--linha)}
+.sit{border:1px solid var(--linha);border-radius:10px;overflow:hidden;margin-top:10px}
+.sit-cab,.sit-lin{display:grid;grid-template-columns:3.2rem minmax(0,1.2fr) minmax(0,1fr) 6rem;align-items:stretch}
+.sit-cab>*,.sit-lin>*{padding:0 10px}
+.sit-cab>*+*,.sit-lin>*+*{border-left:1px solid var(--linha)}
+.sit-cab{font:700 .82rem var(--disp);color:var(--suave);padding:9px 0;background:#EEF3F7;border-bottom:1px solid var(--linha);text-transform:uppercase;letter-spacing:.03em}
 .sit-cab span:last-child,.sit-lin .t{text-align:right}
-.sit-lin{padding:10px 0;border-bottom:1px solid #EDF1F5}
+.sit-lin{padding:10px 0;border-bottom:1px solid var(--linha)}
+.sit-lin:nth-child(odd){background:#F8FAFC}
+.sit-lin.deve{background:#FDF1F1}
 .sit-lin:last-child{border-bottom:0}
+.sit-lin .it:last-child{margin-bottom:0}
 .sit .ano{font:700 1.05rem var(--disp)}
 .sit .it{margin-bottom:6px}
 .sit .v{font-weight:700;color:var(--texto)}
@@ -165,7 +171,9 @@ table.uj-tab td.pt{font:800 1.05rem var(--disp)}table.uj-tab td.pt small{display
 .sit .rot{color:var(--suave);font-size:.78rem}
 .sit .tot{font-size:.95rem}
 .sit .emdia{color:var(--ok);font-weight:700}
-@media (max-width:360px){.sit-cab{display:none}.sit-lin{grid-template-columns:1fr 1fr}.sit-lin .ano{grid-column:1/-1}.sit-lin .t{grid-column:1/-1;text-align:left}}
+.sit .tot{white-space:nowrap}
+@media (max-width:420px){.sit{font-size:.84rem}.sit-cab,.sit-lin{grid-template-columns:2.5rem minmax(0,1.25fr) minmax(0,1fr) 4.9rem}.sit-cab>*,.sit-lin>*{padding:0 5px}.sit-cab{font-size:.64rem;letter-spacing:0}.sit .ano{font-size:.95rem}.sit .tot{font-size:.84rem}.sit .falta{font-size:.8rem}}
+@media (max-width:340px){.sit-cab{display:none}.sit-lin{grid-template-columns:1fr 1fr;row-gap:6px}.sit-lin>*+*{border-left:0}.sit-lin .ano{grid-column:1/-1}.sit-lin .t{grid-column:1/-1;text-align:left}}
 tr.abre{cursor:pointer}
 tr.abre td:first-child::after{content:' ▾';color:var(--suave);font-size:.8rem}
 tr.detalhe td{background:#F7FAFC;padding:6px 8px 10px}
@@ -593,7 +601,7 @@ function mostraAnuidade(r){
   var item=function(x,rot){
     var r2=rot?'<div class="rot">'+esc(rot)+'</div>':'';
     if(x.saldo<0.01)return '<div class="it"><div><span class="v">'+rs(x.valor)+'</span> <span class="pg">· pago'+(x.data?' em '+x.data:'')+'</span></div>'+r2+'</div>';
-    return '<div class="it"><div class="v">'+rs(x.valor)+'</div><div class="pg">pago '+rs(x.pago)+'</div><div class="falta">Falta '+rs(x.saldo)+'</div>'+r2+'</div>'};
+    return '<div class="it"><div class="v">'+rs(x.valor)+'</div>'+(x.pago>0.009?'<div class="pg">pago '+rs(x.pago)+'</div>':'')+'<div class="falta">Falta '+rs(x.saldo)+'</div>'+r2+'</div>'};
   var h='<div class="bloco"><div style="font:800 1.4rem/1.1 var(--disp)">'+esc(r.nome)+'</div>'+
   '<div class="msg '+(emDia?'ok':'erro')+'">'+(emDia?'Tudo em dia.':'Em aberto: <b>'+rs(r.aberto)+'</b>')+'</div>'+(r.credito>0.009?'<div class="msg ok">Você tem <b>'+rs(r.credito)+'</b> de crédito com o Consulado. Ele pode abater o que estiver em aberto: fale com o tesoureiro.</div>':'')+
   '<div class="sit">'+
@@ -602,7 +610,7 @@ function mostraAnuidade(r){
     var an=a.anuidade?item(a.anuidade,a.anuidade.obs&&/j[oó]ia/i.test(a.anuidade.obs)?'anuidade + jóia':''):'<span class="pg">—</span>';
     var out=a.outros.length?a.outros.map(function(o){return item(o,String(o.tipo).toUpperCase()==='EVENTO'?o.descricao:'')}).join(''):'<span class="pg">—</span>';
     var tot=a.aberto>0.009?'<div class="falta tot">'+rs(a.aberto)+'</div><div class="pg">em aberto</div>':'<div class="emdia">Em dia</div>';
-    return '<div class="sit-lin"><span class="ano">'+a.ano+'</span><div>'+an+'</div><div>'+out+'</div><div class="t">'+tot+'</div></div>'}).join('')+
+    return '<div class="sit-lin'+(a.aberto>0.009?' deve':'')+'"><span class="ano">'+a.ano+'</span><div>'+an+'</div><div>'+out+'</div><div class="t">'+tot+'</div></div>'}).join('')+
   '</div></div>';
   if(!emDia)h+='<div class="bloco"><h3 style="margin-top:0">Como pagar</h3><p style="margin:0 0 6px">PIX (e-mail):</p><div style="display:flex;gap:8px"><input type="text" readonly value="'+esc(r.pix)+'" id="pix"><button class="btn" id="cp">Copiar</button></div>'+
     '<p class="suave">A anuidade vence na 1ª reunião do ano (março). Depois de pagar, envie o comprovante pelo WhatsApp: a baixa é feita pela diretoria.</p><a class="btn sec larg" target="_blank" rel="noopener" href="https://wa.me/'+esc(r.whatsapp)+'?text='+encodeURIComponent('Olá! Segue o comprovante de pagamento de '+r.nome+'.')+'">Enviar comprovante</a></div>';
